@@ -1,0 +1,63 @@
+/* Navigation stays in one place when the map underneath it is enlarged. */
+#mapZoom{display:none}
+body[data-scene=ocean]:not([data-detail]):not([data-unfold]):not(.focus) #mapZoom{
+ display:grid;position:absolute;right:var(--gutter);top:50%;transform:translateY(-50%);z-index:2;
+ padding:3px;width:clamp(41px,3.12rem,62px);gap:0;background:#061f31de;
+ border:1px solid #9bd9ec3a;border-radius:13px;backdrop-filter:blur(12px);box-shadow:0 5px 20px #0002
+}
+#mapZoom button{width:100%;font-size:max(12px,.78rem);height:clamp(34px,2.42rem,50px);padding:0;color:#dfecf4;font-variant-numeric:tabular-nums;border-radius:8px}
+#mapZoom button:disabled{opacity:.36}
+#mapZoom svg{width:1.56em;height:1.56em;stroke-width:1.6}
+#mapZoom #mapFit{border-radius:0;border-block:1px solid #95adbf2b;color:#91dddc}
+#mapZoom button:not(:disabled):hover{color:#fff;background:#2453658c}
+#mapZoom #mapFit:hover{color:white}
+.mapBlend{pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 44%,#102e42 0,#081d2e 48%,#05121f 93%)}
+#ink.drag{cursor:grabbing!important}
+#ink.zoomed{cursor:grab}
+body[data-near] #stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0316238c,transparent 17%),linear-gradient(0deg,#041729c9,transparent 15%);z-index:0}
+body[data-near] #readout,body[data-near] #legend,body[data-near] #note,body[data-near] #instrument{text-shadow:0 1px 4px #001528,0 0 8px #001224,0 0 2px #001629}
+body[data-near] #note{color:#e3f5ff}
+body[data-near].focus #stage:after,body[data-unfold][data-near] #stage:after{display:none}
+@media(max-width:759px){
+ body[data-scene=ocean]:not([data-detail]):not([data-unfold]):not(.focus) #mapZoom{width:37px;right:9px;padding:2px}
+ #mapZoom button{font-size:11px;height:33px}
+}
+@media(max-height:540px) and (min-width:476px){
+ body[data-scene=ocean]:not([data-detail]):not([data-unfold]):not(.focus) #mapZoom{width:33px;right:9px;padding:1px;border-radius:10px}
+ #mapZoom button{font-size:10px;height:29px}
+}
+
+/* Park the zoom bar below the map on portrait touchscreens. */
+body[data-scene=ocean][data-stacked-map]:not([data-detail]):not([data-unfold]):not(.focus) #mapZoom{
+ top:auto;right:var(--gutter);bottom:max(54px,8%);transform:none;
+ width:auto;grid-template-columns:38px 49px 38px;padding:2px;border-radius:12px
+}
+body[data-stacked-map] #mapZoom button{height:36px;font-size:12px}
+body[data-stacked-map] #mapZoom #mapFit{border:0;border-inline:1px solid #95adbf2b}
+body[data-near] #readout h2,body[data-near] #readout .caption{text-shadow:0 1px 2px #001424,0 0 11px #001626}
+
+/* Only dated fields are grouped with the date picker. */
+body[data-atlas] #dates{gap:.24em}
+body[data-atlas] #dates button{min-height:2.8rem;padding-inline:1.02em;font-variant-numeric:tabular-nums}
+.timeScope{display:flex;align-items:center;color:#accedd;font-size:.92rem;gap:.8em;margin-right:.5em}
+.timeScope:after{content:'';width:1px;height:1.06em;background:#638b9b78}
+#switches [data-here]{color:#9aeade}
+body[data-atlas] #readout .small{color:#adc8d7}
+body[data-atlas] #readout .caption{color:#b7d5e0}
+body[data-atlas] #readout h2,body[data-detail] #readout h2{letter-spacing:.015em;font-weight:620}
+@media (max-width:1220px){
+ .timeScope{font-size:.86rem;margin-right:.22em;gap:.58em}
+ body[data-atlas] #dates button{padding-inline:.68em;min-height:38px}
+}
+@media (max-width:980px){
+ .timeScope{font-size:11.7px;gap:.45em}
+ body[data-atlas] #dates button{padding-inline:.48em}
+}
+@media (max-width:570px){
+ .timeScope{font-size:11px}
+ body[data-atlas] #dates button{min-height:34px;padding-inline:.65em}
+}
+@media (max-width:350px),(max-height:470px) and (orientation:landscape){
+ .timeScope{display:none}
+ body[data-atlas] #dates button{min-height:29px;padding-inline:.44em}
+}

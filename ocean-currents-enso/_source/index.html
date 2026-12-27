@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081927">
+<title>全球洋流与厄尔尼诺 · 立体体验版</title>
+</head>
+<body data-scene="ocean">
+<header>
+  <div id="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M39 20A18 18 0 1 0 4 27C12 27 13 15 23 17S33 22 39 20Z"/><path d="M6 30c8 0 10-11 20-8 5 1 8 4 12 3M10 34c7-1 8-9 17-6 4 1 6 2 9 2-5 8-15 11-22 7"/><path d="M5 16C15 14 18 7 19 4M33 8c-4 5-5 6-10 8" opacity=".6"/></svg>全球洋流与厄尔尼诺</div>
+  <nav aria-label="区域"><button data-scene="ocean" data-icon="earth">全球洋流</button><button data-scene="pacific" data-icon="box">赤道太平洋</button><button data-scene="indian" data-icon="flow">北印度洋</button></nav>
+  <div class="tools"><button data-a="play" class="ico" title="暂停流动（空格）"></button><button data-a="reset" data-icon="undo" class="ico" title="复位（R）"></button><button data-a="clear" data-icon="eye" class="ico" title="专注模式（H）"></button><button data-a="full" data-icon="full" class="ico" title="全屏（F）"></button></div>
+</header>
+<main id="stage">
+  <canvas id="base" aria-hidden="true"></canvas>
+  <canvas id="ink" tabindex="0" aria-label="交互式海洋模型"></canvas>
+  <section id="readout" aria-live="polite"></section>
+  <div id="switches"></div>
+  <div id="mapZoom" role="group" aria-label="地图缩放">
+   <button id="mapPlus" data-a="mapPlus" aria-label="放大地图" title="放大地图（+）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+   <button id="mapFit" data-a="mapFit" aria-label="还原地图视野" title="还原地图视野（0）"><span id="mapFactor">1×</span></button>
+   <button id="mapMinus" data-a="mapMinus" aria-label="缩小地图" title="缩小地图（−）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  </div>
+  <aside id="places" aria-label="海域定位" hidden></aside>
+  <div id="dailyStatus" role="status" hidden></div>
+  <div id="legend"></div>
+  <div id="instrument"></div>
+  <aside id="monsoonGraph" hidden aria-label="各月东向速度分量"></aside>
+  <div id="seasonGrip" role="slider" tabindex="0" aria-label="拖动分界线比较 1 月和 7 月" aria-valuemin="2" aria-valuemax="98" aria-valuenow="50" hidden><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8.4 8-4 4 4 4m7.2-8 4 4-4 4"/></svg></span></div>
+  <div id="note"></div>
+  <output id="tooltip" hidden></output>
+  <div id="pull" role="group" aria-label="手动控制赤道剖面" hidden>
+    <button id="pullClose" title="收回到原来的地图">返回地图</button>
+    <input type="range" id="cutLevel" aria-label="展开程度" min="0" max="1000" value="0" step="1">
+    <output id="cutReadout" for="cutLevel" aria-live="off">海面</output>
+    <button id="pullOpen" title="查看完整剖面">完整剖面</button>
+  </div>
+  <div id="loading" role="status"><div class="loader"></div><span>正在读取本地海洋数据</span></div>
+</main>
+<footer>
+  <div class="footStart">
+    <button id="layerBtn" class="tool" data-icon="layers" aria-controls="layers" aria-expanded="false" data-a="layers">图层</button>
+    <div id="extras"></div>
+  </div>
+  <div id="dates" aria-label="历史月份"></div>
+  <div class="footEnd"><div id="modes"></div><button class="ico" data-icon="info" data-a="info" title="数据来源与口径"></button></div>
+</footer>
+<aside id="layers" aria-label="图层" hidden></aside>
+<button id="return" class="ico" data-icon="eye" data-a="clear" title="退出专注模式" hidden></button>
+<dialog id="details" aria-label="数据来源与口径"><button class="ico close" data-a="close" data-icon="close" title="关闭"></button><article></article></dialog>
+<script type="module" src="./src/main.js"></script>
+</body></html>

@@ -1,0 +1,281 @@
+/* The same view switch and location picker serve both ocean scales. */
+body[data-scene=ocean] #switches{flex-direction:row-reverse}
+#switches [data-a=lens] svg{height:1.47em;width:1.47em;color:#7cd9d6}
+#switches [data-a=places]{gap:.44em;padding-inline:.82em;color:#cbe2ec}
+#switches [data-a=places] svg:last-child{width:1em;height:1em}
+#switches [data-a=places][aria-expanded=true]{background:#163f4f;color:#a0f9ee}
+.linkGyre+.toDetail{margin-left:.55em}
+#places{position:absolute;right:var(--gutter);top:calc(clamp(18px,3vh,44px) + max(44px,3.13rem) + 9px);width:min(26rem,calc(100% - 2 * var(--gutter)));display:grid;grid-template-columns:1fr 1.17fr;padding:1em .62em;z-index:6;border:1px solid #81c3d941;border-radius:15px;background:#0b1f30ef;box-shadow:0 16px 45px #0006;backdrop-filter:blur(22px);max-height:calc(100% - 98px);overflow:auto;touch-action:pan-y}
+#places>div{padding:0 .44em}
+#places>div+div{border-left:1px solid var(--line)}
+#places h3{font-size:.93rem;font-weight:550;display:flex;align-items:center;gap:.53em;margin:.24em .9em .82em;color:var(--aqua);letter-spacing:.04em}
+#places h3 svg{width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#places button{display:flex;justify-content:flex-start;width:100%;padding:0 .86em;color:#e2edf6;min-height:max(39px,3rem)}
+#places button:focus-visible,#places button:hover{background:#1b4351;color:#c1fff3}
+#places button:focus:not(:focus-visible){outline:0}
+body.focus #places,body:not([data-scene=ocean]) #places,body[data-unfold] #places{display:none}
+body[data-detail] #stage{background:#030c18}
+body[data-detail] #stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 46% 31% at 0 0,#011221b8,transparent),linear-gradient(to top,#020f20b0,transparent min(18%,115px))}
+body[data-detail] #readout,body[data-detail] #legend,body[data-detail] #instrument,body[data-detail] #note{text-shadow:0 1px 4px #010c1f,0 0 9px #010f1d,0 0 2px #000}
+body[data-detail] #readout .caption{color:#d7e6ef}
+body[data-detail] #switches .seg,body[data-detail] #switches .tool{background:#091d2ee8;backdrop-filter:blur(14px);box-shadow:0 3px 14px #04132526}
+body[data-detail] #note{color:#bbd1de}
+body[data-detail] #instrument{bottom:clamp(20px,3.3vh,42px)}
+body[data-detail] #legend{gap:.5em;color:#d2e3eb}
+body[data-detail][data-bright] #base{filter:brightness(1.25) saturate(.91)}
+#dailyProbe{display:flex;align-items:baseline;column-gap:.9em;row-gap:.12em;flex-wrap:wrap;font-size:max(12px,.98rem);font-weight:450;min-height:1.65em}
+#dailyProbe b{font-size:1.52em;color:#f4faff;font-weight:550}
+#dailyProbe small{font-size:.65em;font-weight:460}
+#dailyProbe[data-fixed] b{color:#fff0b8}
+#dailyProbe .station{color:#c6dfec;font-size:.92em}
+#distance{display:block;position:relative;text-align:center;font-size:.9rem;white-space:nowrap;color:#e6f7ff}
+#distance:after{content:"";position:absolute;top:100%;left:0;right:0;height:5px;border:1.5px solid #ecf9ff;border-top:0;box-shadow:0 2px 3px #0004}
+#dailyStatus{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:90%;padding:.85em 1.32em;background:#0a2338e8;border-radius:12px;box-shadow:0 8px 24px #0004;color:#efffff;pointer-events:none}
+body[data-field=loading] #base,body[data-field=error] #base{opacity:.15}
+body[data-field=loading] #dailyStatus:not([hidden]):before{display:inline-block;content:"";border:2px solid #9bdada4a;border-right-color:var(--aqua);border-radius:50%;width:.8em;height:.8em;vertical-align:-.18em;margin-right:.8em;animation:fieldspin .86s linear infinite}
+@keyframes fieldspin{to{transform:rotate(360deg)}}
+.zoomButtons{margin-left:.6rem}
+.zoomButtons button{padding-inline:.51em}
+.zoomButtons [data-a=home]{width:3.38em;min-width:3.38em;padding:0;color:#ecfaff}
+body[data-detail] #dates{gap:.9em}
+body[data-detail] #dates button{padding-inline:1.2em}
+body[data-detail].focus #stage:after,body[data-detail].focus #readout,body[data-detail].focus #instrument,body[data-detail].focus #legend:not(:has([data-fixed])){display:none}
+@media(max-width:1139px){
+ body[data-detail] #dates button{padding-inline:.86em}
+ #switches [data-a=lens] svg{display:none}
+ body[data-detail] #dates{gap:.45em}
+ body[data-detail] #note{display:none}
+}
+@media(max-width:980px){
+ #modes [data-a=global] svg{display:none}
+ body[data-detail] #dates button{padding-inline:.66em}
+ .zoomButtons{margin-left:0}
+ .zoomButtons button{padding-inline:.45em}
+}
+@media(max-width:799px){
+ #places{top:62px;padding:.6em .25em;max-height:calc(100% - 76px)}
+ #places button{font-size:13px;min-height:38px}
+ #places h3{font-size:12px}
+ #dailyProbe{font-size:12px}
+ #distance{font-size:12px}
+ body[data-detail] #dates button{font-size:13px;padding-inline:.92em}
+}
+@media(max-width:685px){
+ body[data-scene=ocean] #switches{flex-direction:column;align-items:flex-end}
+ #switches [data-a=places]{min-height:30px;font-size:12px;padding-inline:.66em}
+ #places{top:95px;max-height:calc(100% - 105px)}
+ #places button{padding-inline:.63em}
+ #places>div{padding:0 .25em}
+ #dailyProbe{max-width:calc(100vw - 136px)}
+ #dailyProbe .station{flex-basis:100%}
+ body[data-detail] #instrument{bottom:21px}
+ body[data-detail] #legend{right:auto}
+ #readout .linkGyre{font-size:11px;padding-inline:.45em}
+ #readout .linkGyre+.toDetail{margin-left:.33em}
+ #readout .linkGyre+.toDetail svg{display:none}
+}
+@media(max-width:440px){
+ #readout .linkGyre svg{display:none}
+ #readout .linkGyre{padding-inline:.4em}
+ body[data-scene=ocean] #readout h2{font-size:16px}
+ #switches [data-a=lens]{gap:0}
+ body[data-detail] #dates button{font-size:12px;padding-inline:.68em}
+ body[data-detail] #dates{gap:3px}
+ .zoomButtons button{min-height:30px;font-size:12px;padding-inline:.36em}
+ #modes [data-a=global]{font-size:12px;padding-inline:.5em}
+}
+@media(max-width:374px){
+ body[data-scene=ocean] #readout h2{font-size:14px;letter-spacing:0;max-width:9em}
+ body[data-scene=ocean] #readout .caption{font-size:10px;gap:3px;letter-spacing:0}
+ #switches [data-a=places]{font-size:11px}
+ body[data-detail] #dates button{font-size:11px}
+ #places button{font-size:12px}
+ #dailyProbe{max-width:calc(100vw - 112px);column-gap:.5em}
+ #dailyProbe b{font-size:1.3em}
+}
+@media(max-height:600px) and (min-width:800px){
+ #places{top:58px;max-height:calc(100% - 68px)}
+}
+@media(max-height:540px) and (min-width:476px){
+ body[data-scene=ocean] #switches{flex-direction:row-reverse;align-items:center}
+ #switches [data-a=places]{font-size:0;min-height:29px;width:30px;padding:0}
+ #switches [data-a=places] svg{width:17px;height:17px}
+ #switches [data-a=places] svg:last-child{display:none}
+ #places{top:44px;max-height:calc(100% - 51px);font-size:11px;padding:.5em}
+ #places button{min-height:27px;font-size:11px}
+ #places h3{font-size:11px;margin:.3em .7em}
+ body[data-detail] #dates{gap:0}
+ body[data-detail] #dates button{font-size:11px;padding-inline:.65em;min-height:30px}
+ body[data-detail] #legend{bottom:6px}
+ body[data-detail] #instrument{bottom:14px}
+ #distance{font-size:10px}
+ #dailyProbe{font-size:11px;max-width:none}
+ #dailyProbe .station{flex-basis:auto}
+ .zoomButtons{margin-left:0}
+ .zoomButtons button{padding-inline:.25em}
+ .zoomButtons [data-a=home]{width:3em;min-width:3em}
+ #modes [data-a=global]{font-size:10px;padding-inline:.4em;min-height:30px}
+}
+@media(prefers-reduced-motion:reduce){#dailyStatus:before{animation:none!important}}
+
+/* Two draggable sample positions and a signed compass readout. */
+body[data-detail] #instrument{gap:1.55rem}
+body[data-detail][data-thermal] #stage:after,body[data-detail][data-duo] #stage:after{background:radial-gradient(ellipse max(28%,240px) 36% at 0 0,#011221b8,transparent),linear-gradient(to top,#010e20dd,transparent min(33%,159px))}
+body[data-duo] #dailyProbe[data-fixed]{display:flex;gap:1.45em;align-items:center;font-size:max(12px,.97rem)}
+body[data-detail] #legend{bottom:clamp(16px,2.65vh,42px)}
+.twoStations{display:grid;gap:.42em;white-space:nowrap}
+.stationRow{display:grid;grid-template-columns:1.55em 4.75em 5.75em 3.4em auto;align-items:center}
+.stationRow i{width:1.31em;height:1.31em;border-radius:50%;display:grid;place-items:center;color:#082035;font-style:normal;font-weight:700;font-size:.94em;text-shadow:none}
+.stationRow strong,#dailyProbe .difference strong{color:#fff;font-weight:600}
+.position{font-size:.86em;color:#d2e6f2}
+.difference{padding-left:1.3em;border-left:1px solid #cedfe660;white-space:nowrap}
+#dailyProbe .difference strong{font-size:1.23em}
+#dailyProbe .difference small{display:block;font-size:.94em;margin-top:.18em}
+body[data-duo] #dailyProbe[data-fixed]:not(:has(.difference strong)) .difference{padding-left:.5em;border:none}
+body[data-duo] #note{display:none}
+body[data-detail] #modes .seg:not(.zoomButtons) button{padding-inline:.86em}
+#distance{overflow:visible}
+#distance:after{left:0;right:auto;width:var(--dist,100%)}
+@media(max-width:1179px){
+ body[data-detail] #modes .seg:not(.zoomButtons) button{padding-inline:.64em}
+ body[data-detail] #instrument{gap:1rem}
+}
+@media(max-width:1000px){
+ body[data-detail] #dates button{padding-inline:.58em;font-size:12px}
+ body[data-detail] #dates{gap:.16em}
+ body[data-detail] #modes .seg button{font-size:12px}
+ body[data-detail] #modes .seg:not(.zoomButtons) button{padding-inline:.55em}
+ body[data-detail] #instrument .bar{width:145px}
+ body[data-duo] #dailyProbe[data-fixed]{gap:.8em}
+ .difference{padding-left:.8em}
+ .stationRow{grid-template-columns:1.55em 4.7em 5.6em 3.5em}
+ .stationRow .position{display:none}
+}
+@media(min-width:800px) and (max-width:860px){
+ body[data-detail] #dates button{font-size:11px;padding-inline:.45em}
+ body[data-detail] #dates{left:48.5%}
+}
+@media(max-width:799px){
+ body[data-detail] #dates button{font-size:13px;padding-inline:.84em}
+ body[data-detail] #instrument{gap:.75em}
+ body[data-detail] #instrument .bar{width:130px}
+ body[data-detail] #modes .seg:not(.zoomButtons) button{padding-inline:.55em}
+ body[data-detail] #dailyProbe{max-width:310px;column-gap:.7em}
+ body[data-detail] #dailyProbe .station{flex-basis:100%}
+ body[data-duo] #dailyProbe[data-fixed]{max-width:340px;font-size:12px}
+ body[data-detail][data-thermal] #distance{display:none}
+}
+@media(max-width:540px){
+ body[data-detail] #dates button{font-size:12px;padding-inline:.7em}
+ body[data-detail] #modes{gap:.28em}
+ .zoomButtons{margin:0}
+ body[data-detail] #modes .seg button{font-size:11px}
+ body[data-detail] #modes .seg:not(.zoomButtons) button{padding-inline:.45em}
+ body[data-detail] #instrument .bar{width:121px}
+ body[data-detail] #instrument{right:var(--gutter);bottom:12px}
+ body[data-detail] #distance{display:none}
+ body[data-detail] #legend{bottom:14px}
+ body[data-detail][data-thermal] #legend{bottom:57px}
+ body[data-detail] #dailyProbe{max-width:calc(100vw - 28px);font-size:12px}
+ body[data-duo] #dailyProbe[data-fixed]{font-size:12px;max-width:calc(100vw - 28px);gap:.64em}
+ body[data-detail][data-thermal] #stage:after{background:linear-gradient(to bottom,#021327b3,transparent 26%),linear-gradient(to top,#010e20e6,transparent 29%)}
+}
+@media(max-width:374px){
+ body[data-detail] #dates button{font-size:11.5px;padding-inline:.45em}
+ body[data-detail] #modes .seg button{font-size:10.5px}
+ body[data-detail] #modes .seg:not(.zoomButtons) button{padding-inline:.33em}
+ body[data-detail] .zoomButtons button{padding-inline:.27em}
+ body[data-detail] #dailyProbe,body[data-duo] #dailyProbe[data-fixed]{font-size:11px}
+ .stationRow{grid-template-columns:1.44em 4.42em 5.35em 3.3em}
+ body[data-detail] .difference{padding-left:.7em}
+}
+@media(max-height:540px) and (min-width:476px){
+ body[data-detail] #dates button{font-size:10.5px;padding-inline:.38em}
+ body[data-detail] #dates{left:46%;gap:.1em}
+ body[data-detail] #modes .seg button{font-size:10.5px}
+ body[data-detail] #modes .seg:not(.zoomButtons) button{padding-inline:.4em}
+ body[data-detail] #instrument{bottom:11px}
+ body[data-detail] #legend,body[data-detail][data-thermal] #legend{bottom:7px}
+ body[data-detail] #dailyProbe,body[data-duo] #dailyProbe[data-fixed]{font-size:11px;gap:.6em}
+ .twoStations{gap:.08em}
+ body[data-detail] #instrument .bar{width:112px}
+ body[data-detail] #dailyProbe .station{display:none}
+ body[data-duo] #note{display:none}
+}
+@media(max-height:540px) and (min-width:476px) and (max-width:630px){
+ body[data-detail] #dates button{font-size:10px;padding-inline:.27em}
+ body[data-detail] #dates{left:43.5%}
+ body[data-detail] #modes .zoomButtons button{padding-inline:.18em}
+}
+
+#dailyProbe .flowBadge{color:#fff0b3;border:1px solid #f5da875e;line-height:1.7;padding:0 .55em;border-radius:.4em;background:#00162d9c;font-size:.94em}
+body[data-detail] #dailyProbe[data-fixed]{color:#e4f4fa}
+@media(max-width:1080px){body[data-detail] #dailyProbe:not(:has(.twoStations)){max-width:327px}body[data-detail] #dailyProbe .station{flex-basis:100%}}
+@media(max-width:540px){body[data-detail] #dailyProbe:not(:has(.twoStations)){max-width:calc(100vw - 26px);gap:.2em .8em}}
+@media(max-width:374px){body[data-detail] #dailyProbe:not(:has(.twoStations)){gap:.2em .5em}}
+
+#dailyProbe .presetFlag{margin-left:.65em;color:#aaf5ef;font-weight:500;font-style:normal}
+@media(max-width:374px){
+ body[data-detail] #layerBtn{width:32px;min-width:32px;font-size:0;padding:0}
+ body[data-detail] #layerBtn svg{width:17px;height:17px}
+ #dailyProbe .presetFlag{margin-left:.35em}
+}
+@media(min-width:476px) and (max-width:520px) and (max-height:540px){
+ body[data-detail] #dates{left:42%}
+ body[data-detail] #instrument .bar{width:93px}
+ body[data-detail] #modes .seg:not(.zoomButtons) button{padding-inline:.25em}
+ body[data-detail] #modes .zoomButtons button{min-width:19px;padding-inline:.1em}
+}
+
+.zoomButtons [data-a=home] svg{display:none}
+@media(min-width:1100px) and (min-height:541px){
+ .zoomButtons [data-a=home]{width:5em;gap:.32em}
+ .zoomButtons [data-a=home] svg{display:block;width:1.13em;height:1.13em;color:#9fcbd3}
+}
+@media(max-width:799px) and (min-height:541px),(max-width:475px){
+ body[data-detail] #extras button[data-short]{font-size:0;padding:0;gap:0}
+ body[data-detail] #extras button[data-short] svg{display:none}
+ body[data-detail] #extras button[data-short]:after{content:attr(data-short);font-size:12px}
+}
+@media(max-width:374px){
+ body[data-detail] #extras button[data-short]:after{font-size:11px}
+}
+@media(min-width:442px) and (max-width:799px) and (min-height:541px){
+ body[data-detail] #extras button[data-short]{width:62px;font-size:12px}
+ body[data-detail] #extras button[data-short]:after{display:none}
+}
+
+#readout:has([data-a=monthly]:not([hidden])) [data-a=kuroshio]{display:none}
+#readout [data-a=monthly]{font-variant-numeric:tabular-nums}
+
+/* In the linked section keep the depth readout outside the water. */
+body[data-linked] #tooltip{
+ left:50%!important;transform:translateX(-50%);top:auto!important;bottom:clamp(51px,6.2vh,100px);
+ width:max-content;padding:.23em 1.25em;line-height:1.42;border-radius:9px;
+ text-align:center;font-size:clamp(12px,min(1.1vw,1.75vh),19px);
+ box-shadow:none;background:#082033cf;border-color:#709fb940;
+}
+body[data-linked] #tooltip .locked{color:var(--aqua)}
+body[data-linked] #note{display:none}
+@media(min-width:1230px){
+ body[data-linked] #tooltip{bottom:clamp(8px,1.9vh,35px)}
+ body[data-linked] #tooltip{left:57%!important}
+}
+@media(max-width:738px){
+ body[data-linked] #tooltip{bottom:72px;font-size:11.5px;padding-inline:.46em}
+ body[data-linked] #tooltip .locked{display:none}
+}
+@media(max-width:360px){body[data-linked] #tooltip{font-size:11px}}
+@media(max-height:540px) and (min-width:476px){
+ body[data-linked] #tooltip{top:39px!important;bottom:auto;line-height:1.32;font-size:11px;padding:.2em .7em}
+ body[data-linked] #tooltip .locked{display:none}
+}
+
+@media(max-width:738px) and (min-height:541px),(max-width:475px){
+ body[data-linked] #instrument{bottom:51px}
+ body[data-linked]:has(#legend .barWrap+.barWrap) #instrument{bottom:78px}
+ body[data-linked]:has(#legend .barWrap+.barWrap) #tooltip{bottom:99px}
+}
+@media(min-width:1230px) and (min-height:541px){
+ body[data-linked]:has(#legend .barWrap+.barWrap) #tooltip{bottom:clamp(54px,6.5vh,90px);left:50%!important}
+}

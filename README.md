@@ -34,6 +34,12 @@
 - **投影演示**　按 `F` 全屏，`H` 切换专注模式，空格暂停或继续，`R` 复位，`Esc` 返回。
 - **读图提示**　粗箭头概括主要洋流的走向，细流线呈现局部流场。动画速度经过调整，不能据此推算航程。剖面放大了垂直尺度，单月样本仅供对照。
 
+### 模型源码
+
+[浏览源码与构建说明](https://github.com/shuyaya401/geography/tree/main/ocean-currents-enso/_source) · [查看场景代码](https://github.com/shuyaya401/geography/tree/main/ocean-currents-enso/_source/src)
+
+项目使用 Three.js 和 Vite。源码包含构建所需的预处理数据和自动化测试，可以在本地重新生成单文件离线版。
+
 ### 数据与署名
 
 | 内容 | 来源 |
