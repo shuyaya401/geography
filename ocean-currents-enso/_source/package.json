@@ -1,11 +1,11 @@
 {
   "name": "pacific-ocean-atlas",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && node check-embedded.mjs && node check-packed-daily.mjs && node check-geometry.mjs && node check-banks.mjs && node check-daily.mjs"
+    "test": "npm run build && node check-embedded.mjs && node check-packed-daily.mjs && node check-geometry.mjs && node check-banks.mjs && node check-daily.mjs && node check-tropics.mjs"
   },
   "dependencies": {
     "three": "0.187.0"

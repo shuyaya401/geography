@@ -6,7 +6,8 @@ import {texWidth,texHeight,prepareDaily,sampleDay} from './daily.js'
 import {createStreamPass} from './stream-pass.js'
 import {badgeAt,view,anchored,bounded,flight,wrap,sectionAt} from './lens-math.js'
 import {paintOverlay} from './lens-overlay.js'
-import {sites,regions} from './regions.js'
+import {seasonID} from './tropics.js'
+import {sites,regions,equatorSite} from './regions.js'
 
 // Fixed sample pairs are optional geographic bookmarks. Date switches hold
 // both coordinates; values always come from the selected daily field.
@@ -16,7 +17,7 @@ const bookmarks={
  18:[[28,-33.5],[28,-35]],
  7:[[-77.5,-11.5],[-79,-11.5]],
  24:[[-60.5,-56],[-60.5,-58]],
- 25:[[-120,0],[-120,3]]
+ [equatorSite]:[[-120,0],[-120,3]]
 }
 
 export const inLens=g=>g.s.scene==='ocean'&&g.s.ocean.detail
@@ -68,7 +69,7 @@ export function createLens(g,{paint,update,reduced}){
    clearTimeout(preloadTimer)
    const o=a(),key=g.s.date
    if(pending&&pending.key!==key)pending=null
-   if((o.flat?o.mapScale:o.zoom)<1.85||o.detail||g.s.scene!=='ocean'||loaded||pending)return
+   if(seasonID(o.focus)||(o.flat?o.mapScale:o.zoom)<1.85||o.detail||g.s.scene!=='ocean'||loaded||pending)return
    // At most one prefetched day. Never decode while a drag/flight is in progress.
    preloadTimer=setTimeout(()=>{
     if(a()!==o||o.detail||g.s.date!==key||g.s.scene!=='ocean'||g.drag||g.transition||pending||loaded)return
@@ -142,7 +143,7 @@ export function createLens(g,{paint,update,reduced}){
   }
   resetHands();pin=secondPin=null;failed='';o.site=site;o.extension=false
   if(o.duo&&bookmarks[site])[pin,secondPin]=bookmarks[site]
-  else if(site===25)pin=bookmarks[25][0]
+  else if(site===equatorSite)pin=bookmarks[equatorSite][0]
   let to
   if(o.frameLink)to={...state}
   else if(site!=null){
@@ -168,10 +169,10 @@ export function createLens(g,{paint,update,reduced}){
   if(o.frameLink){
    // The main camera and its current selection were untouched by this close-up.
    o.frameLink=null
-  }else if(id!=null&&(id!==o.focus||id===25)){
+  }else if(id!=null&&(id!==o.focus||id===equatorSite)){
    const group=g.d.routes[id]?.[0]
    const region=regions.find(b=>b[0]===group)
-   const equator=id===25
+   const equator=id===equatorSite
    o.focus=equator?null:id;o.gyre=false;o.paths=true
    o.lon=equator?207.5:region?.[2]??sites[id][0]
    o.lat=equator?6:region?.[3]??sites[id][1]

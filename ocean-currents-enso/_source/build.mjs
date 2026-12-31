@@ -17,7 +17,7 @@ if(!existsSync(three))throw Error('Please install the dependencies listed in pac
 // Only the offline build turns raw imports into inert HTML data blocks.
 const assets=new Map([
  ['terrain','terrain'],['ocean','ocean'],['currents','currents'],
- ['monsoon/monsoon','monsoon'],['fallback','fallback']
+ ['monsoon/monsoon','monsoon'],['seasons','seasons'],['fallback','fallback']
 ])
 const results=await build({
   root:home,configFile:false,base:'./',publicDir:false,logLevel:'warn',

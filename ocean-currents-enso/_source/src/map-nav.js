@@ -100,7 +100,12 @@ export function navigation(g,{paint,update,schedule,clearTip,reduced}){
     g.dirty=true;update(g);paint();return
   }
   journey={from,to,duration,region,anchor,last:performance.now(),elapsed:0}
-  if(region)g.regionTrip={...region,fade:0}
+  if(region){
+   g.regionTrip={...region,fade:0}
+   // Switch calendar and data together, before the route comes into view.
+   // An in-flight month change must survive arrival.
+   if(region.season){Object.assign(state(),region);update(g)}
+  }
   schedule()
  }
  function step(now){
@@ -125,29 +130,37 @@ export function navigation(g,{paint,update,schedule,clearTip,reduced}){
   g.dirty=true
   if(j.region){
    g.regionTrip.fade=clamp((u-.53)*2.15,0,1)
-   if(u===1)Object.assign(a,j.region)
+   if(u===1&&!j.region.season)Object.assign(a,j.region)
   }
   if(u===1){
    stop()
    if(j.region)update(g)
   }
  }
- function basin([key,name,lon,lat,focus]){
+ function basin([key,name,lon,lat,focus,zoom=1.03,paperZoom,season]){
   resetTouches();clearTip()
-  const a=state(),region={focus,gyre:key!=='so'}
+  const a=state(),region={focus,gyre:key!=='so'&&!season}
+  if(season)region.season=season
+  // Keep both projections aimed at the same region on the new short tours.
+  const mobile=g.w<760&&g.w<g.h
+  if(paperZoom&&mobile){
+   paperZoom=Math.min(paperZoom,key==='pc'?1.69:key==='ac'?3.05:4.1)
+   zoom=Math.min(zoom,key==='pc'?1.04:key==='ac'?1.51:1.68)
+  }
+  const paper=z=>({mapScale:z,fx:mod(lon-20,360)/360,fy:flatLimits(z,(90-lat)/180)})
   Object.assign(a,{paths:true,focus:null,gyre:false})
   let target,span
   if(a.flat){
-   const z=key==='so'?1.18:clamp(155/(key==='np'||key==='sp'?79:60),1.9,2.7)
-   // A moving central meridian keeps the destination centred on wide screens.
-   target={mapScale:z,fx:mod(lon-20,360)/360,fy:flatLimits(z,(90-lat)/180)}
+   const z=paperZoom??(key==='so'?1.18:clamp(155/(key==='np'||key==='sp'?79:60),1.9,2.7))
+   target=paper(z)
    span=Math.hypot(wrap((target.fx-a.fx)*360),180*(target.fy-a.fy))
-   a.lon=mod(lon,360);a.lat=lat;a.zoom=1.03
+   a.lon=mod(lon,360);a.lat=lat;a.zoom=zoom
   }else{
-   target={lon:mod(lon,360),lat,zoom:1.03}
+   if(paperZoom)Object.assign(a,paper(paperZoom))
+   target={lon:mod(lon,360),lat,zoom}
    span=Math.hypot(wrap(lon-a.lon)*Math.cos((a.lat+lat)*D/2),lat-a.lat)
   }
-  update(g)
+  if(!season)update(g)
   animate(target,clamp(590+span*6+190*Math.abs(Math.log(magnification(a))),640,1680),region)
  }
  function zoom(by,x,y,wheel=false){

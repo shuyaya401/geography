@@ -5,10 +5,11 @@ import {gunzipSync} from 'node:zlib'
 import {interpolated,streamline} from './src/streamline.js'
 import {unpackHeat,unpackDay,sampleDay,texWidth,texHeight,compass} from './src/daily.js'
 import {view,anchored,flight,wrap,arcBetween,sectionAt} from './src/lens-math.js'
+import {withTropics} from './src/tropics.js'
 import {sites} from './src/regions.js'
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8')
 const raw=JSON.parse(gunzipSync(Buffer.from(read('data/ocean.b64'),'base64')).toString())
-assert.equal(sites.length,raw.routes.length+1)
+assert.equal(sites.length,withTropics(raw.routes).length+1)
 const fixtures=[
  [141+2/12,35+4/12,[1.26,.79,.93],'东北'],
  [-74-8/12,35.5,[1.65,1.69,1.65],'东北'],

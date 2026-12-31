@@ -1,4 +1,5 @@
 import {D,TAU,clamp,mix,mod,course,basins,ink,lat,lon,getTemp,sign,speed} from './data.js'
+import {ATL,MONSOON,summer,worldDate,counterID,routeNote,seasonID,directionalGroup,stations} from './tropics.js'
 import {banks} from './filaments.js'
 import {trace,currentField} from './drift.js'
 import {frame} from './atlas.js'
@@ -25,7 +26,7 @@ export function compile([group,name,kind,pts],id){
   const h=Math.sin((v-y)*D/2)**2+Math.cos(y*D)*Math.cos(v*D)*Math.sin((u-x)*D/2)**2
   route[i].push(s+2*Math.asin(Math.sqrt(clamp(h,0,1)))/D)
  }
- const color=course[kind==='暖'?0:kind==='寒'?1:2]
+ const color=course[kind==='暖'?0:kind==='寒'?1:kind==='向'?3:2]
  const total=route.at(-1)[2]
  return {id,group,name,kind,color,route,total,origin:id*7.37,pitch:kind==='环'?total/Math.round(total/18):18}
 }
@@ -91,15 +92,24 @@ export function parts(p,route){
 function trade(g,p){
  const {c,f,t}=g
  const step=p.globe?36:32
- for(const y of [-40,-20,20,40]){
+ if(!seasonID(g.s.ocean.focus))for(const y of [-40,-20,20,40]){
   for(let k=0;k<360;k+=step){
    const x=k+12,s=Math.abs(y)>28?1:-1
+   if(y===20&&x>=55&&x<=113)continue
    const a=p.pt(x,y),b=p.pt(x+16*s,y+5*s*Math.sign(y))
    if(a[2]<.19||b[2]<.19||Math.abs(a[0]-b[0])>g.w*.4)continue
    const v=a.slice(0,2),w=b.slice(0,2),l=Math.hypot(w[0]-v[0],w[1]-v[1])
    if(l<14)continue
    windGlyph(c,v,w,clamp(f*.77,8,17),t,.1*y+x*.1,true)
   }
+ }
+ // The monsoon replaces steady northeast trades over the northern Indian Ocean.
+ for(const [lon,lat] of [[56,12.9],[81.4,11.35]]){
+   const a=p.pt(lon,lat),b=p.pt(lon+10.2,lat+6.15)
+   if(a[2]<.19||b[2]<.19||Math.abs(a[0]-b[0])>g.w*.4)continue
+   const pair=[a.slice(0,2),b.slice(0,2)]
+   if(worldDate(g.s)!=='201307')pair.reverse()
+   windGlyph(c,...pair,clamp(f*.8,8,17),t,lon*.1,true)
  }
 }
 function cut(g,p){
@@ -118,19 +128,21 @@ function cut(g,p){
  const compact=!p.globe&&p.rect.w<660
  const below=compact&&g.h-p.rect.y-p.rect.h>5.2*fs
  if(below)h[1]=p.rect.y+p.rect.h+fs*2.65
- else if(!p.globe)h[1]-=fs*.28
+ else if(!p.globe)h[1]+=fs*.08
  const label='赤道剖面　'
  const color=g.hover?.cut?'#87faeb':'#f0fcff'
  path(c,points,'#051924a9',3)
  path(c,points,color,1.3,[4,5])
- for(const [q,key,sgn] of [[points[0],'A',1],[points.at(-1),'B',-1]]){
-   if(compact){
+ for(const [q,key,sgn] of [[points[0],'A',-1],[points.at(-1),'B',1]]){
+   // Leave the narrow band north of the equator clear for the countercurrent.
+   const x=q[0]+sgn*fs*1.02
+   if(compact||x<fs||x>w-fs||p.globe&&p.r<225){
     circle(c,...q,fs*.55,'#0a2538',color,.8)
     text(c,key,...q,fs*.78,color,'center',680)
     continue
    }
    circle(c,...q,fs*.33,color,'#0b2a37',1.6)
-   text(c,key,q[0]+sgn*fs*.3,q[1]-fs*1.14,fs,color,'center',670,true)
+   text(c,key,x,q[1]-.05*fs,fs,color,'center',670,true)
  }
  if(compact&&!below)return {points,h,bw:0,bh:0}
  const [bw,bh]=tag(c,label,h[0],h[1],fs,'#0a2b40f5',color+'cc',color)
@@ -179,10 +191,14 @@ export function placeMapLabels(g,labels,size){
    }
   }
  }
+ if(geo.station){
+   const {x,y,r}=geo.station
+   reserve([x-r-4,y-r-4,x+r+4,y+r+4])
+ }
  if(geo.slice){
   const {points,h:[x,y],bw,bh}=geo.slice
   reserve([x-bw*.5-3,y-bh*.5-3,x+bw*.5+3,y+bh*.5+3])
-  for(let p of [points[0],points.at(-1)])reserve([p[0]-size,p[1]-2*size,p[0]+size,p[1]+size*.6])
+   for(let p of [points[0],points.at(-1)])reserve([p[0]-size*1.65,p[1]-size,p[0]+size*1.65,p[1]+size*.85])
   for(let i=0;i<points.length;i+=2){
    const [u,v]=points[i];reserve([u-4,v-3,u+4,v+3])
   }
@@ -290,9 +306,16 @@ function arrangeNames(groups){
  }
  return best
 }
+function member(g,r,focus,group){
+ if(group&&focus!=null){
+   if(counterID(focus))return directionalGroup(focus,r)
+   return r.group===g.routes[focus].group
+ }
+ return r.id===focus
+}
 function selected(g,r){
  const a=g.s.ocean
- return a.gyre&&a.focus!=null?r.group===g.routes[a.focus].group:r.id===(a.focus??g.hover?.r?.id)
+ return member(g,r,a.focus??g.hover?.r?.id,a.gyre)
 }
 function labelAnchors(g,p,only,columns){
  const {w,h,f}=g,labels=[]
@@ -373,17 +396,40 @@ function drawLabels(g,p,only=null){
  c.globalAlpha=1
 }
 export function setupGlobe(g,p){
- const routes=g.routes??=compileRoutes(g.d.routes,g.d.terrain)
- const paths=routes.map(r=>({r,arcs:parts(p,r.route)})).filter(v=>v.arcs.length)
- const a=g.s.ocean
- g.geo={paths,trace:a.streams?trace(g,p):[],slice:null,targets:[]}
+ const a=g.s.ocean,date=worldDate(g.s)
+ const original=g.standardRoutes??=compileRoutes(g.d.routes,g.d.terrain)
+ // Keep the existing 27 curves and banks. Only the three Indian Ocean paths
+ // change shape in July. Avoid a continuous transatlantic countercurrent in January.
+ if(date==='201307'&&!g.summerRoutes){
+   const fresh=summer.map((row,i)=>compile(row,MONSOON+i))
+   for(const r of fresh)r.banks=banks(r,g.d.terrain)
+   g.summerRoutes=[...original.slice(0,MONSOON),...fresh]
+ }
+ g.routes=date==='201307'?g.summerRoutes:original
+ const paths=g.routes.filter(r=>date!=='201301'||r.id!==ATL).map(r=>({r,arcs:parts(p,r.route)})).filter(v=>v.arcs.length)
+ g.geo={paths,trace:[],slice:null,targets:[]}
  // A pinned route that went behind the earth must not dim the whole new view.
- if(a.focus!=null&&!paths.some(({r,arcs})=>selected(g,r)&&arcs.some(l=>
+ if(!g.regionTrip?.season&&a.focus!=null&&!paths.some(({r,arcs})=>selected(g,r)&&arcs.some(l=>
    l.length>=g.f*.8&&l.points.some(([x,y])=>x>=0&&x<g.w&&y>=0&&y<g.h)))){
   a.focus=null;a.gyre=false
+  if(worldDate(g.s)!==date)setupGlobe(g,p)
+  else if(a.streams)g.geo.trace=trace(g,p)
   return true
  }
+ if(a.streams)g.geo.trace=trace(g,p)
  return false
+}
+// Link an actual 2013 grid location to the existing split-map inspector.
+function drawStation(g,p){
+ const site=stations[g.s.ocean.focus]
+ if(!site)return null
+ const [x,y,z]=p.pt(site[0],site[1]),r=clamp(g.f*.43,5,10)
+ if(z<.08||x<r||y<r||x>=g.w-r||y>=g.h-r)return null
+ const color=g.hover?.station?'#86fff2':'#ffdf9c'
+ circle(g.c,x,y,r,'#071c2f','#04141ed9',3.4)
+ circle(g.c,x,y,r,'#0d2837',color,1.65)
+ circle(g.c,x,y,r*.37,color)
+ return {x,y,r}
 }
 export function paintGlobe(g,withoutControls=false){
  const {c,f,p}=g,a=g.s.ocean
@@ -398,18 +444,21 @@ export function paintGlobe(g,withoutControls=false){
  const trip=g.regionTrip
  const focus=a.focus??g.hover?.r?.id
  if(a.paths)for(const {r,arcs} of g.geo.paths){
-  const group=trip?.gyre&&r.group===g.routes[trip.focus].group
-  const dim=trip?(!group&&r.id!==trip.focus&&trip.fade>0):focus!=null&&!selected(g,r)
+  const linked=seasonID(trip?.focus??a.focus)&&r.group==='ni'
+  const dim=!linked&&(trip?(!member(g,r,trip.focus,trip.gyre)&&trip.fade>0):focus!=null&&!selected(g,r))
   for(const l of arcs)flow(g,r,l,!a.gyre&&r.id===focus,dim)
  }
  c.restore()
  if(withoutControls)return
  g.geo.slice=cut(g,p)
+ g.geo.station=drawStation(g,p)
  g.geo.targets.length=0
  if(a.paths&&(a.names||a.focus!=null))drawLabels(g,p,a.focus)
 }
 export function globeHit(g,x,y){
  const {geo,s,p}=g,cut=geo.slice
+ const dot=geo.station
+ if(dot&&Math.hypot(dot.x-x,dot.y-y)<=dot.r+3)return {station:true}
  const target=geo.targets.find(l=>Math.abs(l.x-x)<=l.dx&&Math.abs(l.y-y)<=l.dy)
  if(target)return {r:target.r,byLabel:true}
  if(cut&&Math.abs(x-cut.h[0])<cut.bw/2&&Math.abs(y-cut.h[1])<cut.bh/2)return {cut:true}
@@ -422,11 +471,17 @@ export function globeHit(g,x,y){
 }
 export function pickGlobe(g,x,y){
  const info=g.hover=globeHit(g,x,y),{r,pt}=info
+ if(info.station){
+  g.ui.ink.style.cursor='pointer'
+  tooltip(g,'同点对照　·　1 月与 7 月',x,y)
+  return
+ }
  g.ui.ink.style.cursor=info.cut||r?'pointer':'grab'
  let html=''
  if(r&&!g.s.ocean.names){
   const basin=basins[r.group]
-  html='<b style="color:'+r.color+'">'+r.name+'</b>　'+(basin?basin+' · ':'')+(r.kind==='环'?'自西向东':r.kind+'流')
+  const note=routeNote(r.id,worldDate(g.s))||(basin?basin+' · ':'')+(r.kind==='环'?'自西向东':r.kind+'流')
+  html='<b style="color:'+r.color+'">'+r.name+'</b>　'+note
  }
  if(pt){
    const [lo,la]=pt,heat=g.s.ocean.heat,flow=g.s.ocean.streams

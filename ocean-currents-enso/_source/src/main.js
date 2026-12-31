@@ -9,10 +9,12 @@ import {paintPair,movePair,grabOffset} from './pair.js'
 import {months,cellAt} from './monsoon.js'
 import {navigation,dragSheet} from './map-nav.js'
 import {createLens,inLens} from './lens.js'
-import {regions} from './regions.js'
+import {regions,topics,equatorSite} from './regions.js'
+import {stations,seasonID,oceanSeason,eastward,winter,summer} from './tropics.js'
+import './tropics.css'
 import * as THREE from 'three'
 import fallback from '../data/fallback.b64?raw'
-import {dataset,clamp,band,mod,level20,smooth,mix,years} from './data.js'
+import {seasonData,dataset,clamp,band,mod,level20,smooth,mix,years} from './data.js'
 import {startUI,update,tools,showInfo,atlasLabel,$} from './ui.js'
 import {projection,surface} from './atlas.js'
 import {paintGlobe,setupGlobe,pickGlobe,globeHit} from './globe.js'
@@ -24,7 +26,7 @@ import {accessiblePatch,animateCut,startCut} from './cut.js'
 import {warmClouds} from './sky.js'
 function initial(){return {
  scene:'ocean',date:'201512',anom:false,
- ocean:{frameLink:null,traceLine:true,detail:false,thermal:false,duo:false,site:null,extension:false,graticule:false,bearings:false,bright:false,lon:207.5,lat:6,zoom:1,mapScale:1,fx:.5,fy:.5,flat:false,wind:false,paths:true,streams:true,names:false,heat:false,focus:null,gyre:false,rate:1},
+ ocean:{season:'201301',frameLink:null,traceLine:true,detail:false,thermal:false,duo:false,site:null,extension:false,graticule:false,bearings:false,bright:false,lon:207.5,lat:6,zoom:1,mapScale:1,fx:.5,fy:.5,flat:false,wind:false,paths:true,streams:true,names:false,heat:false,focus:null,gyre:false,rate:1},
  pacific:{pair:false,pairIndex:0,sampleX:210,warm:true,sheet:false,yaw:15,pitch:19,wind:true,rain:true,vertical:true,values:true,compare:true,pin:null},
  indian:{month:'201307',pin:null,seasons:false,split:.5,box:true,salt:false,arrows:true,streams:true}
 }}
@@ -64,9 +66,11 @@ function paint(){
    if(g.s.scene==='pacific')setupVolume(g)
    else{
      g.p=projection(g)
-     surface(g,g.p)
-     if(g.s.scene==='indian')setupIndian(g,g.p)
-     else {if(setupGlobe(g,g.p))update(g);atlasLabel(g.s.ocean);lens.planDetail()}
+     if(g.s.scene==='indian'){surface(g,g.p);setupIndian(g,g.p)}
+     else {
+       if(setupGlobe(g,g.p))update(g)
+       surface(g,g.p);atlasLabel(g.s.ocean);lens.planDetail()
+     }
    }
    g.dirty=false
  }
@@ -232,7 +236,9 @@ function centerBasin(key){
   lens.leave()
   Object.assign(g.s.ocean,{lon:mod(lon,360),lat:clamp(lat,-77,77),zoom:Math.min(zoom,4.5),flat:false})
  }
- nav.basin(regions.find(b=>b[0]===key))
+  const region=[...regions,...topics].find(b=>b[0]===key)
+  if(region[7]&&(!oceanSeason(g.s)||region[7]!==g.s.ocean.season))nav.snapshot()
+  nav.basin(region)
  invalidate()
  if(keyboardNav)g.ui.ink.focus({preventScroll:true})
 }
@@ -324,6 +330,32 @@ function action(k){
  case 'duo':lens.compare();break
  case 'flowTone':case 'heatTone':a.thermal=k==='heatTone';break
  case 'graticule':case 'bearings':a[k]=!a[k];break
+ case '201301':case '201307':
+   if(!oceanSeason(s)||a.season===k)return
+   nav.snapshot();a.season=k;break
+ case 'seasonMap':{
+   if(s.scene!=='indian')return
+   const linked=seasonID(s.ocean.focus)
+   const month=['201301','201307'].includes(a.month)?a.month:linked?s.ocean.season:'201301'
+   if(linked)s.ocean.season=month
+   scene('ocean')
+   if(!linked)centerBasin(month==='201307'?'summer':'winter')
+   if(keyboardNav)g.ui.ink.focus({preventScroll:true})
+   return
+ }
+ case 'stationPair':{
+   if(!oceanSeason(s))return
+   const [x,y]=stations[a.focus],pin=cellAt(g.d.indian[a.season],x,y)
+   Object.assign(s.indian,{month:a.season,pin,seasons:true,split:.5,box:false})
+   scene('indian')
+   if(keyboardNav)g.ui.ink.focus({preventScroll:true})
+   return
+ }
+ case 'unpinSeason':
+   if(!oceanSeason(s))return
+   nav.stop();nav.snapshot();a.focus=null;a.gyre=false
+   if(keyboardNav)g.ui.ink.focus({preventScroll:true})
+   break
  case 'gyre':if(a.focus!=null&&g.routes[a.focus].group!=='other')a.gyre=!a.gyre;break
  case 'slow':case 'normal':case 'fast':
    a.rate={slow:.5,normal:1,fast:1.5}[k]
@@ -366,7 +398,14 @@ document.addEventListener('click',e=>{
  if(d.a){action(d.a);return}
  if(d.site!=null){locate(Number(d.site));return}
  if(d.basin){centerBasin(d.basin);return}
- if(d.scene){scene(d.scene);return}
+ if(d.scene){
+   const {indian,ocean}=g.s
+   if(d.scene==='indian'&&oceanSeason(g.s)){
+     if(indian.month!==ocean.season||indian.seasons)Object.assign(indian,{month:ocean.season,seasons:false})
+   }
+   if(d.scene==='ocean'&&g.s.scene==='indian'&&seasonID(ocean.focus)&&['201301','201307'].includes(indian.month))ocean.season=indian.month
+   scene(d.scene);return
+ }
  if(d.layer){
    const a=band(g);a[d.layer]=!a[d.layer]
    if(d.layer==='box'&&a.box)a.pin=null
@@ -568,9 +607,13 @@ ink.addEventListener('pointerup',e=>{
  if(s==='ocean'){
    const q=globeHit(g,x,y)
    if(q.cut){g.s.pacific.sheet=false;scene('pacific');return}
-   const a=g.s.ocean
-   a.focus=q.r&&q.r.id!==a.focus?q.r.id:null
-    a.gyre=false
+   if(q.station){action('stationPair');return}
+   const a=g.s.ocean,next=q.r&&q.r.id!==a.focus?q.r.id:null
+   if(seasonID(next)!==seasonID(a.focus)){
+     nav.snapshot();g.dirty=true
+     if(seasonID(next))a.season='201301'
+   }else if(seasonID(next))g.dirty=true
+   a.focus=next;a.gyre=false
    clearTip();update(g);paint()
    if(e.pointerType==='touch'&&!q.r)hover(x,y)
  }else if(s==='pacific'){
@@ -605,6 +648,11 @@ window.addEventListener('keydown',e=>{
      if(k.startsWith('arrow')){e.preventDefault();return}
    }
  }
+ if(oceanSeason(g.s)&&e.target?.closest?.('#dates')&&['arrowleft','arrowright','home','end'].includes(k)){
+   const key=k==='home'||k==='arrowleft'?'201301':'201307'
+   e.preventDefault();action(key);$('[data-a="'+key+'"]')?.focus({preventScroll:true})
+   return
+ }
  if(g.s.scene==='indian'&&e.target?.dataset?.month&&['arrowleft','arrowright','home','end'].includes(k)){
   const i=months.indexOf(e.target.dataset.month)
   const key=months[k==='home'?0:k==='end'?11:mod(i+(k==='arrowright'?1:-1),12)]
@@ -616,8 +664,13 @@ window.addEventListener('keydown',e=>{
   if(k==='escape'){places(false,true);e.preventDefault();return}
   if(k==='tab'&&(e.shiftKey?i===0:i===list.length-1)){places(false,true);e.preventDefault();return}
   if(k.startsWith('arrow')){
-   const delta=({arrowup:-1,arrowdown:1,arrowleft:-6,arrowright:6})[k]
-   list[mod(i+delta,list.length)]?.focus({preventScroll:true})
+   // Vertical travel follows visible columns. The final two rows are
+   // compact horizontal pairs shared by the two columns.
+   const col=[0,1,2,3,4,5,12,14,6,7,8,9,10,11,13,15]
+   const at=col.indexOf(i)
+   const next=col[mod(at+({arrowup:-1,arrowdown:1,arrowleft:-8,arrowright:8})[k],list.length)]
+   list[next]?.focus({preventScroll:true})
+   list[next]?.scrollIntoView({block:'nearest'})
    e.preventDefault();return
   }
  }
@@ -666,7 +719,11 @@ window.addEventListener('keydown',e=>{
 async function basic(){
  const bytes=decodeBinary(fallback)
  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
- document.open();document.write(raw);document.close()
+ const both=await seasonData()
+ const months=Object.fromEntries(Object.entries(both).map(([key,{nino,world}])=>[key,{nino,world}]))
+ const shared=JSON.stringify({months,added:[...eastward,...winter],summer}).replaceAll('<','\\u003c')
+ const html=raw.replace('/* atlas-season-data */null',()=>shared)
+ document.open();document.write(html);document.close()
 }
 // Warm up the view while the globe is idle. All work remains available
 // on demand for immediate entry, reduced-motion and file:// launches.
@@ -701,7 +758,7 @@ async function init(){
  }
  g.ready=true
  g.w=$('#stage').clientWidth;g.h=$('#stage').clientHeight
- if(['#detail','#kuroshio','#gulf','#equator'].includes(location.hash))lens.enter(({'#kuroshio':1,'#gulf':9,'#equator':25})[location.hash]??null,true)
+ if(['#detail','#kuroshio','#gulf','#equator'].includes(location.hash))lens.enter(({'#kuroshio':1,'#gulf':9,'#equator':equatorSite})[location.hash]??null,true)
  resize();$('#loading').hidden=true
  clearTip()
  new ResizeObserver(resize).observe($('#stage'))

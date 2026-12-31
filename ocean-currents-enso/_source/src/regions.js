@@ -1,4 +1,5 @@
-// The 25 routes in ocean.b64, followed by the equatorial Pacific.
+import {PAC,ATL,MONSOON} from './tropics.js'
+// The original 25 routes, the five additions, then the equatorial section.
 // These are camera centres, not claims that a whole current has one velocity.
 export const sites=[
  [-145,13,6.5], // 0 北赤道暖流
@@ -26,7 +27,21 @@ export const sites=[
  [-142,56,8.3], // 22 阿拉斯加暖流
  [-53.8,53,7.7], // 23 拉布拉多寒流
  [-62,-58,7.8], // 24 南极绕极流
- [-120,1.5,6], // 25 赤道太平洋
+ [-145,6.5,8.2], // 25 太平洋赤道逆流
+ [-31,6.4,9], // 26 大西洋赤道逆流
+ [79,4,11], // 27 北印度洋季风洋流
+ [49.4,4.4,10.4], // 28 索马里洋流
+ [65,-3,9.1], // 29 印度洋赤道附近
+ [-120,1.5,6], // 赤道太平洋剖面
+]
+export const equatorSite=sites.length-1
+// Controlled map flights. Each member carries an independent zoom for the
+// globe and the unfolded view. January and July share precisely the same pose.
+export const topics=[
+ ['pc','太平洋',-155,4,PAC,1.12,1.93],
+ ['ac','大西洋',-33,4.5,ATL,1.78,3.5],
+ ['winter','冬季',69,5.5,MONSOON,1.88,4.3,'201301'],
+ ['summer','夏季',69,5.5,MONSOON,1.88,4.3,'201307']
 ]
 export const regions=[
  ['np','北太平洋',-167,23,1],
@@ -38,7 +53,7 @@ export const regions=[
 ]
 export const favorites=[
  [1,'日本暖流 · 黑潮'],[9,'墨西哥湾暖流'],[18,'厄加勒斯暖流'],
- [7,'秘鲁寒流'],[25,'赤道太平洋'],[24,'德雷克海峡']
+ [7,'秘鲁寒流'],[equatorSite,'赤道太平洋'],[24,'德雷克海峡']
 ]
 export function siteName(g,id){
  if(id==null)return '表层流场'

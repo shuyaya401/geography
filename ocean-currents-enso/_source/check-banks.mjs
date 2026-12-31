@@ -1,7 +1,7 @@
 // Use the real drawing geometry, before rasterization. The tiny canvas
 // substitute is only for Node. The offline browser checks also read pixels.
 import assert from 'node:assert/strict'
-import {routes,parts,projection,d} from './test-atlas.mjs'
+import {allPaths as routes,parts,projection,d} from './test-atlas.mjs'
 const {ribbons}=await import('./src/currents.js')
 const {mod}=await import('./src/data.js')
 const {chartProfile}=await import('./src/filaments.js')
@@ -23,7 +23,7 @@ for(const r of routes){
   }
  }
 }
-const poses=[[207,6,1],[-42,27,2.2],[144,29,2.7],[-77,16,3.5],[43,-21,2.9],[-15,-72,1.4],[-148,-26,1.4],[4,23,2.7],[68,-23,2.3],
+const poses=[[69,5.5,1.88],[69,5.5,1.68],[-155,4,1.12],[-33,4.5,1.78],[207,6,1],[-42,27,2.2],[144,29,2.7],[-77,16,3.5],[43,-21,2.9],[-15,-72,1.4],[-148,-26,1.4],[4,23,2.7],[68,-23,2.3],
  ...Array.from({length:18},(_,i)=>[20*i,47*Math.cos(i*1.25),1.07])]
 function survey(w,h,f,extra=false){
  const covered=new Set()
@@ -38,7 +38,7 @@ function survey(w,h,f,extra=false){
    ribbons(g,r,line,extra,false)
    const b=line[extra?'large':'bed']
    if(!b)continue
-   covered.add(r.id)
+   covered.add(r)
    assert.equal(b.tracks.length,13)
    tracks+=b.tracks.length
    for(let i=0;i<=b.n;i++){
@@ -67,7 +67,7 @@ function survey(w,h,f,extra=false){
 const tests=[survey(1440,674,17.78),survey(390,644,11.3,true),survey(1920,892,23.7)]
 let samples=0
 for(const r of tests){
- assert.equal(r.covered,25)
+ assert.equal(r.covered,33)
  assert.equal(r.spineLand,0)
  assert.equal(r.landfall,0)
  assert.equal(r.outside,0)

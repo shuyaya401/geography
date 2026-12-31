@@ -32,7 +32,7 @@ for(let n=0;n<520;n++){
  equal(bytes,decodeBinary(Buffer.from(bytes).toString('base64')),'development mode')
 }
 for(const bad of ['~','~Z','~A!','~A$<','~F~~','~F@@'])assert.throws(()=>decodeBinary(bad),bad)
-for(const name of ['ocean','currents','monsoon','terrain','fallback']){
+for(const name of ['ocean','currents','monsoon','seasons','terrain','fallback']){
  const current=member(block('payload-'+name))
  const base=original(name==='monsoon'?'monsoon/monsoon':name)
  if(name==='terrain')equal(gunzipSync(base),restoreHeight(gunzipSync(current)),name)

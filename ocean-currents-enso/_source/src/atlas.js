@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {clamp,D,mix,mod,TAU,pal,worldTemp,sal,delta} from './data.js'
+import {clamp,D,mix,mod,TAU,pal,worldTemp,sal,delta,worldSample} from './data.js'
+import {worldDate} from './tropics.js'
 import {january,july} from './monsoon.js'
 const vs=`
 varying vec2 st;
@@ -157,7 +158,7 @@ function mapdata(array,w,h,format=T.RGBAFormat){
  return t
 }
 function globalField(g){
- const vals=g.d.climate[g.s.date].world[g.s.anom?'ssta':'sst']
+ const vals=worldSample(g).world[g.s.anom?'ssta':'sst']
  const f=pal(g.s.anom?delta:worldTemp),out=new Uint8Array(180*89*4)
  for(let k=0;k<vals.length;k++)f(vals[k],out,k*4)
  const t=mapdata(out,180,89)
@@ -198,7 +199,7 @@ export function surface(g,proj,alpha=1){
  u.showPaths.value=g.s.ocean.paths
  if(show){
   const split=regional&&g.s.indian.seasons
-  const k=regional?(split?january:g.s.indian.month):g.s.date+String(g.s.anom)
+  const k=regional?(split?january:g.s.indian.month):worldDate(g.s)+String(g.s.anom)
   if(!textures.has(k))textures.set(k,regional?localField(g,k):globalField(g))
   u.curtain.value=split?g.s.indian.split:2
   if(split){

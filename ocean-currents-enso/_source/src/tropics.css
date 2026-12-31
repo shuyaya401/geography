@@ -1,0 +1,104 @@
+/* Link the regional vector view to the same two seasonal charts. */
+body[data-scene=indian] #switches{flex-direction:column;align-items:flex-end;gap:.5em}
+body[data-scene=indian] #switches [data-a=seasonMap]{border-color:#71d8cb41;background:#0d2b39ea;color:var(--aqua);font-size:.87rem;min-height:33px;padding:0 .82em}
+body[data-scene=indian] #switches [data-a=seasonMap]:hover{background:#174152;color:#effffc}
+@media(max-width:799px),(max-height:540px){
+ body[data-scene=indian] #switches [data-a=seasonMap]{min-height:29px;font-size:11.5px}
+}
+@media(max-height:540px) and (min-width:476px){
+ body[data-scene=indian] #switches [data-a=seasonMap]{font-size:10.5px;min-height:25px;width:auto}
+ body[data-scene=indian] #switches [data-a=seasonMap] svg{display:none}
+}
+/* Two additional geographical comparisons, inside the existing places menu. */
+#places .topics{
+ grid-column:1/-1;border-top:1px solid var(--line);margin:.72em .52em 0;
+ display:grid;grid-template-columns:1.3fr 1fr 1fr;padding-top:.7em;gap:.42em;
+ align-items:center
+}
+#places .topics h3{margin:0 .06em 0 .58em;white-space:nowrap}
+#places .topics button{
+ font-size:.93rem;min-height:max(36px,2.6rem);border-radius:8px;justify-content:center;
+ padding:0 .48em;color:#d8edef;background:#113142;border:1px solid #8acece21
+}
+#places .topics button:is(:hover,:focus-visible){background:#1d4654;color:#c1fff3;border-color:#70e2d673}
+#places .topics button[aria-pressed=true]{background:#1a414a;color:#90efe2}
+body[data-atlas] #legend .keys{gap:1.06em}
+body[data-seasonal] #dates{gap:.48em}
+body[data-seasonal] .seasonYear{color:#b9d4de;margin-right:.35em;font-size:.96em;font-variant-numeric:tabular-nums}
+body[data-seasonal] #dates button{padding-inline:1.1em;min-width:7em}
+.spotValue{display:flex;flex-direction:column;align-items:flex-end;gap:.26em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spotValue>span:first-child{font-size:.92em;color:#c2dbe6}
+#instrument .spotValue b{color:#ffe0ae;font-size:1.08em;margin-left:.72em}
+@media(max-width:1050px){
+ body[data-atlas] #legend .keys{gap:.82em}
+ body[data-atlas] #legend .keys i{width:1.75em}
+ body[data-atlas] #legend:has(.barWrap){column-gap:1.1em}
+}
+@media(max-width:850px){
+ body[data-atlas] #legend .keys{gap:.65em}
+ body[data-atlas] #legend .keys i{width:1.6em}
+ body[data-seasonal] #dates button{padding-inline:.9em;min-width:0}
+ body[data-seasonal] #dates .seasonYear{font-size:12px}
+ body[data-atlas] #note{display:none}
+ #places .topics button{font-size:13px}
+}
+@media(max-width:700px){
+ body[data-atlas] #legend:has(.barWrap){flex-direction:column;align-items:flex-start;gap:1em}
+ body[data-atlas] #legend:has(.barWrap) .keys{margin:0}
+ body[data-atlas] #legend .keys i{width:1.42em}
+ body[data-atlas] #legend .keys{gap:.8em}
+ body[data-atlas] #legend .keys>span{gap:.26em}
+ body[data-atlas] #legend .barWrap{order:-1;margin-bottom:.35em}
+ body[data-seasonal] #instrument{font-size:11px;bottom:55px}
+}
+@media(max-width:610px){
+ body[data-seasonal] #readout h2,body[data-counter] #readout h2{font-size:17px}
+ body:is([data-counter],[data-seasonal]) .linkGyre{font-size:11.5px;padding:0 .6em}
+ body:is([data-counter],[data-seasonal]) .linkGyre svg{display:none}
+ body[data-stacked-map][data-seasonal] #instrument{bottom:max(104px,17%);right:var(--gutter);text-shadow:0 1px 3px #001524,0 0 6px #001525}
+ #places .topics{grid-template-columns:1.35fr 1fr 1fr;margin-inline:.32em;gap:.36em}
+ #places .topics h3{margin-left:.42em}
+}
+/* On portrait screens the scale and the reading share one baseline.
+   Keep the touch zoom strip entirely above both values. */
+@media(max-width:700px){
+ body[data-atlas][data-stacked-map] #legend:has(.barWrap){bottom:13px;gap:1.25em}
+ body[data-atlas][data-stacked-map]:has(#legend .barWrap) #instrument{bottom:43px;right:var(--gutter)}
+ body[data-atlas][data-stacked-map][data-seasonal]:has(#legend .barWrap) #instrument{bottom:36px}
+ body[data-atlas][data-stacked-map]:has(#legend .barWrap):not(.focus) #mapZoom{bottom:max(77px,10%)}
+ body[data-atlas][data-stacked-map] #instrument{text-shadow:0 1px 3px #02111f,0 0 5px #001524}
+}
+@media(max-width:365px){
+ body[data-atlas][data-stacked-map]:has(#legend .barWrap) #instrument{font-size:10px}
+ body[data-atlas][data-stacked-map] #legend .bar{width:80px}
+}
+@media(max-width:420px){
+ #places .topics h3{font-size:11.5px}
+ #places .topics button{font-size:12px}
+ body[data-atlas] #legend .keys{gap:.59em}
+ body[data-counter] #readout .caption,body[data-seasonal] #readout .caption{font-size:10.8px;letter-spacing:0}
+}
+@media(max-width:370px){
+ #places .topics h3 svg{display:none}
+ body[data-atlas] #legend .keys i{width:1.15em}
+ body[data-atlas] #legend .keys{gap:.49em}
+ body[data-atlas] #legend .keys>span{gap:.25em}
+ body[data-seasonal] #readout .caption:before,body[data-counter] #readout .caption:before{display:none}
+}
+@media(max-height:540px) and (min-width:476px){
+ #places .topics{margin-block:.45em 0;padding-top:.4em;gap:.22em}
+ #places .topics button{min-height:28px;font-size:11px}
+ body[data-atlas] #legend .keys{gap:.55em}
+ body[data-atlas] #legend .keys i{width:1.36em}
+ body[data-seasonal] #instrument{bottom:9px;font-size:10px}
+ body[data-seasonal] #dates button{padding-inline:.57em}
+ body[data-seasonal] #dates .seasonYear{font-size:10px}
+ body[data-seasonal] #readout h2,body[data-counter] #readout h2{font-size:15px}
+ body[data-atlas] #readout .linkGyre{min-height:25px}
+ body[data-atlas] #note{display:none}
+}
+@media(max-height:540px) and (min-width:476px) and (max-width:670px){
+ body[data-atlas] #dates .seasonYear{display:none}
+ body[data-atlas] #legend:has(.barWrap){gap:.4em}
+ body[data-atlas] #readout .linkGyre svg{display:none}
+}

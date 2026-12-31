@@ -3,6 +3,8 @@ import terrain64 from '../data/terrain.b64?raw'
 import current64 from '../data/currents.b64?raw'
 import ocean64 from '../data/ocean.b64?raw'
 import monsoon64 from '../data/monsoon/monsoon.b64?raw'
+import season64 from '../data/seasons.b64?raw'
+import {readSeasons,withTropics,worldDate} from './tropics.js'
 import {prepareMonsoon} from './monsoon.js'
 export const years=['201312','201512','202212']
 export const labels=['中性','厄尔尼诺','拉尼娜']
@@ -11,14 +13,17 @@ export async function expand(b64){
  const stream=new Blob([x]).stream().pipeThrough(new DecompressionStream('gzip'))
  return await new Response(stream).arrayBuffer()
 }
+export async function seasonData(){return readSeasons(await expand(season64))}
 export async function dataset(){
- const [main,relief,flow,local]=await Promise.all([ocean64,terrain64,current64,monsoon64].map(expand))
+ const [main,relief,flow,local,seasons]=await Promise.all([ocean64,terrain64,current64,monsoon64,season64].map(expand))
  const d=JSON.parse(new TextDecoder().decode(main))
+ d.seasons=readSeasons(seasons)
+ d.routes=withTropics(d.routes)
  d.indian=prepareMonsoon(JSON.parse(new TextDecoder().decode(local)))
  d.terrain=new Uint8Array(relief)
  if(terrain64[0]==='~')restoreHeight(d.terrain)
  d.fields=years.map((_,i)=>new Int8Array(flow,i*140*360*2,140*360*2))
- if(d.terrain.length!==6480000||d.routes.length!==25)throw Error('数据长度异常')
+ if(d.terrain.length!==6480000||d.routes.length!==30)throw Error('数据长度异常')
  return d
 }
 export const D=Math.PI/180,TAU=Math.PI*2
@@ -34,9 +39,10 @@ export const zcol=[[0,'#7ff8d0'],[50,'#34d3c2'],[100,'#159eae'],[150,'#11658e'],
 export const channels={
  暖:{shade:'#b05b51',water:'#e68a73',lit:'#f3a68d',foam:'#ffdcc0',mark:'#fff0df'},
  寒:{shade:'#367caa',water:'#62b6de',lit:'#92d0ed',foam:'#c9e9fa',mark:'#e2f6ff'},
+ 向:{shade:'#976b39',water:'#dbaf6c',lit:'#edc58b',foam:'#ffe9ba',mark:'#fff4d4'},
  环:{shade:'#347f78',water:'#62baa8',lit:'#85d7bf',foam:'#c3edda',mark:'#e0faef'}
 }
-export const course=[channels.暖.lit,channels.寒.lit,channels.环.lit]
+export const course=[channels.暖.lit,channels.寒.lit,channels.环.lit,channels.向.lit]
 export const basins={np:'北太平洋',sp:'南太平洋',na:'北大西洋',sa:'南大西洋',si:'南印度洋'}
 export const ink='#f3faff',mid='#bad5e5',dim='#8aaebf',aqua='#70e5d9'
 export const deg=(v,n=0)=>v.toFixed(n)+'°'
@@ -68,8 +74,10 @@ export function interp(a,idx){
 export function cell(lon,lat){
  return 180*clamp(Math.round((lat+88)/2),0,88)+mod(Math.round(lon/2),180)
 }
+export const worldSample=g=>g.d.seasons?.[worldDate(g.s)]??g.d.climate[g.s.date]
+export const worldFlow=g=>g.d.seasons?.[worldDate(g.s)]?.field??g.d.fields[years.indexOf(g.s.date)]
 export function getTemp(g,lo,la){
- const v=g.d.climate[g.s.date].world,k=cell(lo,la)
+ const v=worldSample(g).world,k=cell(lo,la)
  return [v.sst[k],v.ssta[k]]
 }
 export function level20(g,u){
@@ -80,7 +88,7 @@ export function level20(g,u){
 export const climate=g=>g.d.climate[g.s.date]
 export const india=g=>g.d.indian[g.s.indian.month]
 export function speed(g,lo,la){
- const k=(mod(Math.round(lo),360)+360*(Math.round(la)+74))*2,f=g.d.fields[years.indexOf(g.s.date)]
+ const k=(mod(Math.round(lo),360)+360*(Math.round(la)+74))*2,f=worldFlow(g)
  return f[k]==null||f[k]===-128||f[k+1]===-128?null:[f[k]/75,f[k+1]/75]
 }
 export function band(g){return ({ocean:g.s.ocean,pacific:g.s.pacific,indian:g.s.indian})[g.s.scene]}

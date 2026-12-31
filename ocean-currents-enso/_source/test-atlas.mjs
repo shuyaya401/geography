@@ -19,13 +19,19 @@ registerHooks({
  }
 })
 
+import {withTropics,readSeasons,MONSOON,summer} from './src/tropics.js'
 const {compileRoutes,parts}=await import('./src/globe.js')
 const {projection}=await import('./src/atlas.js')
 const {years}=await import('./src/data.js')
 const unpack=k=>gunzipSync(Buffer.from(readFileSync(resolve(root,'data',k+'.b64'),'ascii'),'base64'))
 const d=JSON.parse(unpack('ocean'))
+d.routes=withTropics(d.routes)
+const seasonal=unpack('seasons')
+d.seasons=readSeasons(seasonal.buffer.slice(seasonal.byteOffset,seasonal.byteOffset+seasonal.byteLength))
 d.terrain=new Uint8Array(unpack('terrain'))
 const bytes=unpack('currents'),size=140*360*2
 d.fields=years.map((_,i)=>new Int8Array(bytes.buffer,bytes.byteOffset+i*size,size))
 const routes=compileRoutes(d.routes,d.terrain)
-export {routes,parts,projection,d,years}
+const summerRoutes=compileRoutes([...d.routes.slice(0,MONSOON),...summer],d.terrain)
+const allPaths=[...routes,...summerRoutes.slice(MONSOON)]
+export {routes,summerRoutes,allPaths,parts,projection,d,years}

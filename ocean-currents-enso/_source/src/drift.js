@@ -1,4 +1,5 @@
-import {seeded,clamp,mod,mix,D,years} from './data.js'
+import {worldDate} from './tropics.js'
+import {seeded,clamp,mod,mix,D,worldFlow} from './data.js'
 
 // The 5 m monthly field is a snapshot. Spacing compresses local speed for display.
 // March through every 0.1° terrain cell crossed, even between two ocean samples.
@@ -17,7 +18,7 @@ function crossesLand(mask,lon,lat,x,y){
  return false
 }
 function buildDrift(g){
- const random=seeded(734954),field=g.d.fields[years.indexOf(g.s.date)],mask=g.d.terrain,out=[]
+ const random=seeded(734954),field=worldFlow(g),mask=g.d.terrain,out=[]
  const land=(x,y)=>mask[Math.floor((y+90)*10)*3600+mod(Math.floor((x+180)*10),3600)]>=128
  // RK2 samples the direction again at the provisional half-step.
  function advance(x,y){
@@ -85,8 +86,9 @@ function reachesView(a,right,bottom){
 }
 function trace(g,p){
  g.drift??=new Map()
- if(!g.drift.has(g.s.date))g.drift.set(g.s.date,buildDrift(g))
- const samples=g.drift.get(g.s.date)
+ const date=worldDate(g.s)
+ if(!g.drift.has(date))g.drift.set(date,buildDrift(g))
+ const samples=g.drift.get(date)
  const [sl,cl,sb,cb]=[Math.sin(p.lo*D),Math.cos(p.lo*D),Math.sin(p.la*D),Math.cos(p.la*D)]
  const ratio=g.s.ocean.paths?.6:1,n=Math.floor(samples.length*clamp((p.globe?p.r*2.7:p.rect.w)/850,.38,1)*ratio)
  const out=[],box=p.rect

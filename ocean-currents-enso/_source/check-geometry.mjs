@@ -1,6 +1,6 @@
 // Real production geometry, no canvas required. Node 24+ / 26.
 import assert from 'node:assert/strict'
-import {routes,parts,projection,d} from './test-atlas.mjs'
+import {allPaths as routes,parts,projection,d} from './test-atlas.mjs'
 const {measure}=await import('./src/draw.js')
 const {createRibbons}=await import('./src/arrows.js')
 const {setupVolume}=await import('./src/volume.js')
